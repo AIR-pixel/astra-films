@@ -1,33 +1,51 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GPT 6.3 Astra · 概念短片</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#03050c;color:#eaf0ff;font-family:"Segoe UI","Microsoft YaHei",sans-serif}
-body{display:grid;place-items:center;padding:6vw;background:radial-gradient(circle at 50% 30%,#0d1b34 0%,#050812 55%,#020308 100%)}
-main{width:min(940px,100%);text-align:center}
-.kicker{font-size:12px;letter-spacing:.42em;color:#6ef0d4;text-transform:uppercase}
-h1{font-size:clamp(42px,8vw,92px);font-weight:800;letter-spacing:-.05em;line-height:1;margin:22px 0 12px;
-  background:linear-gradient(100deg,#fff,#b9c8ff 40%,#6ef0d4 70%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{color:#9db0d0;font-size:clamp(14px,1.8vw,18px);line-height:1.7;margin-bottom:46px}
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
-a.card{display:block;position:relative;overflow:hidden;padding:0 0 24px;border:1px solid rgba(255,255,255,.12);border-radius:18px;
-  background:rgba(255,255,255,.035);backdrop-filter:blur(12px);color:inherit;text-decoration:none;transition:.3s}
-a.card:hover{transform:translateY(-5px);border-color:rgba(110,240,212,.55);box-shadow:0 24px 60px -30px rgba(110,240,212,.35)}
-.thumb{aspect-ratio:16/9;display:grid;place-items:center;font-size:clamp(48px,9vw,110px);font-family:Georgia,serif;
-  background:radial-gradient(circle at 50% 50%,#163455,#061021 70%);color:#a8d8ff;text-shadow:0 0 40px rgba(110,200,255,.7)}
-.card:nth-child(2) .thumb{background:radial-gradient(circle at 50% 55%,#5d2f22,#170b0c 72%);color:#ffcf8f}
-.card h2{font-size:21px;margin:20px 14px 8px;font-weight:600}
-.card p{font-size:13px;color:#93a3c0;margin:0 14px;line-height:1.6}
-footer{margin-top:44px;color:#5f708f;font-size:11px;letter-spacing:.2em}
-@media(max-width:640px){.cards{grid-template-columns:1fr}}
-</style>
-<body><main>
-<div class="kicker">GPT 6.3 · Astra</div>
-<h1>概念短片</h1>
-<p class="sub">两支由代码实时生成的概念片。没有视频素材，没有预渲染画面——每一行像素都在浏览器里现算。</p>
-<div class="cards">
-<a class="card" href="./pupil.html"><div class="thumb">◉</div><h2>瞳孔宇宙</h2><p>20 秒 · 六幕穿越。虹膜、数据洪流、分形巨构、海上日食、虫洞。</p></a>
-<a class="card" href="./paper.html"><div class="thumb">⛵</div><h2>把海装进一张纸</h2><p>24 秒 · 东方版画。一条墨线延展成海，纸船与巨鲸驶入落日。</p></a>
-</div>
-<footer>REAL-TIME · CODE-GENERATED · NO VIDEO FILES</footer>
-</main></body></html>
+<!doctype html><html><meta charset="utf-8"><title>Astra / In the eye</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}#stage{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}</style><style>#stage{width:2560px;height:1440px;background:#000}canvas{position:absolute;inset:0}</style><div id="stage"><canvas width="2560" height="1440" id="film"></canvas><canvas width="2560" height="1440" id="type"></canvas></div><script>
+(function(){
+  function fit(){
+    var s=document.getElementById('stage'); if(!s) return;
+    var cs=getComputedStyle(s), w=parseFloat(cs.width)||1920, h=parseFloat(cs.height)||1080;
+    var k=Math.min(innerWidth/w, innerHeight/h);
+    s.style.transform='translate('+((innerWidth-w*k)/2)+'px,'+((innerHeight-h*k)/2)+'px) scale('+k+')';
+  }
+  window.Shot={define:function(spec){
+    fit(); addEventListener('resize',fit);
+    var t0=performance.now(), dur=spec.duration||20;
+    function loop(now){
+      var t=((now-t0)/1000)%dur;
+      spec.render(t);
+      requestAnimationFrame(loop);
+    }
+    spec.render(0); requestAnimationFrame(loop);
+  }};
+})();
+</script><script>
+const gl=document.querySelector('#film').getContext('webgl2',{preserveDrawingBuffer:true,alpha:false}),pr=gl.createProgram();function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,'#version 300 es\n'+src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(pr,s)}
+sh(gl.VERTEX_SHADER,`void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`);
+sh(gl.FRAGMENT_SHADER,`precision highp float;
+uniform float t;out vec4 frag;
+#define S smoothstep
+#define A vec3(1.,.35,.085)
+#define B vec3(.23,.65,.97)
+#define W vec3(1.,.83,.59)
+mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+float hash(vec2 p){vec3 v=fract(p.xyx*vec3(.1031,.103,.0973));v+=dot(v,v.yzx+33.33);return fract((v.x+v.y)*v.z);}
+float n(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+1.),u.x),u.y);}
+float fb(vec2 p){float a=.52,v=0.;for(int i=0;i<6;i++){v+=a*n(p);a*=.51;p=mat2(1.68,1.23,-1.23,1.68)*p+7.71;}return v;}
+float sq(float x){return x*x;}
+vec3 stars(vec2 p){vec3 col=vec3(.003,.006,.014);float neb=fb(p*3.+fb(p*5.));col+=mix(B,A,fb(p*2.))*pow(neb,5.)*1.25;for(int i=0;i<3;i++){vec2 u=p*(48.+float(i)*94.);float h=hash(floor(u));float d=length(fract(u)-.5);col+=mix(W,B,fract(h*72.))*S(.953,1.,h)*exp(-d*(22.-10.*float(i==0)))*2.;}return col;}
+vec3 eye(vec2 q,float u){vec2 p=q*rot(u*.4);float r=length(p),a=atan(p.y,p.x);float b=.337+.027*sin(4.*u);vec2 k=vec2(a*58.,r*4.);k.x+=fb(k*.39+u*.2)*6.+.7*sin(r*17.+a*9.);float f=fb(k),h=fb(k*vec2(3.8,1.5)+f*3.);float lace=abs(fb(p*9.+f*1.4)-.5);vec3 col=mix(A*1.5,B*1.15,S(.38,.68,r+f*.16-.06))*pow(h*1.3,3.)*(.25+1.8*f+exp(-lace*22.));col*=S(b,b+.06,r)*(1.-S(.78,1.,r));col+=W*exp(-abs(r-b-.052*f)*58.)*(.7+f);col+=B*.24*exp(-abs(r-.92)*24.);col+=stars(p)*.21;col+=vec3(1.2)*exp(-length(p-vec2(-.19,.22))*13.)+vec3(2.)*(1.-S(.01,.025,length(p-vec2(-.19,.22))));col+=B*.06*pow(max(0.,1.-r),2.);return col;}
+float box(vec3 p,vec3 b){vec3 d=abs(p)-b;return min(0.,max(d.x,max(d.y,d.z)))+length(max(d,0.));}
+float city(vec3 p){vec2 id=floor(p.xz);float h=hash(id);p.xz=fract(p.xz)-.5;float y=abs(p.y)-(1.1+3.7*h);return min(box(vec3(p.x,y-4.,p.z),vec3(.39,4.,.39)),box(vec3(p.x,y,p.z),vec3(.19,.42,.19)));}
+vec3 metropolis(vec2 p,float u){float a=.16+u*.26+1.55*S(1.5,3.8,u);p=rot(a)*p;vec3 o=vec3(1.1*sin(u*1.7),.4*cos(u*2.),u*5.+6.*u*u),d=normalize(vec3(p,.77));float l=.01;for(int i=0;i<106;i++){float h=city(o+d*l);if(h<.001+l*.0003||l>55.)break;l+=h*.89;}vec3 v=o+d*l;vec2 e=vec2(.006,0);vec3 nn=normalize(vec3(city(v+e.xyy),city(v+e.yxy),city(v+e.yyx))-city(v)+.00001);float side=abs(nn.y);vec2 uv=vec2(abs(nn.x)>.5?v.z:v.x,abs(v.y))*vec2(9,14);if(side>.7)uv=v.xz*6.;float h=hash(floor(uv));vec2 w=abs(fract(uv)-.5);float light=(1.-S(.21,.38,w.x))*(1.-S(.19,.29,w.y))*step(.67,h);vec3 col=B*(.03+.18*abs(nn.x)+.09*side)*(.6+hash(floor(v.xz)));col+=mix(A*1.9,W,hash(floor(v.xz)))*light*(1.-side)*(.22+1.6*h);col+=B*.6*exp(-abs(w.y-.47)*27.)*(1.-side);col+=A*3.*exp(-abs(abs(v.y)-1.1-3.7*hash(floor(v.xz))-.04)*80.);vec3 fog=mix(vec3(.14,.24,.32),W*2.,exp(-abs(p.y)*10.));return mix(col,fog,S(1.,42.,l))+.045*W/(.012+length(p));}
+float trap;
+float fold(vec3 p,float u){float sc=1.;trap=9.;for(int i=0;i<8;i++){p.xy=rot(.48+.28*sin(.9*u))*p.xy;p=abs(p);if(p.x<p.y)p.xy=p.yx;if(p.x<p.z)p.xz=p.zx;if(p.y<p.z)p.yz=p.zy;p=p*2.24-vec3(1.46,.89,.61);p.yz=rot(.41+u*.18)*p.yz;sc*=2.24;trap=min(trap,length(p.xy));}return box(p,vec3(.94))/sc;}
+vec3 temple(vec2 q,float u){float a=1.2*u;vec3 o=vec3(0.,0.,-3.6+.9*u);vec3 d=normalize(vec3(q,1.19));o.xz=rot(a)*o.xz;d.xz=rot(a)*d.xz;d.xy=rot(.44*u)*d.xy;float l=.002,g=0.,h=.0;for(int i=0;i<102;i++){h=fold(o+l*d,u);g+=.009/(1.+abs(h)*248.);if(h<.00042||l>7.)break;l+=h*.86;}if(l>7.)return stars(q)*.32+g*A;vec3 v=o+l*d;float k=trap;vec2 e=vec2(.0006,0);vec3 m=normalize(vec3(fold(v+e.xyy,u),fold(v+e.yxy,u),fold(v+e.yyx,u))-h+.000001);float ao=clamp(fold(v+m*.026,u)/.026,.06,1.);vec3 refl=reflect(d,m);float spec=pow(max(0.,dot(refl,normalize(vec3(.5,.8,-.5)))),16.);vec3 base=mix(B*.62,vec3(.82,.89,1.)*1.5,S(.16,.78,k));return base*(.17+.98*abs(m.y)+spec*5.5)*ao+ vec3(1.,.46,.2)*(g*.85+exp(-k*19.)*3.6)+B*.4*pow(1.-abs(dot(d,m)),3.);}
+vec3 eclipse(vec2 p,float u){p.y-=.105;float r=length(p),a=atan(p.y,p.x),rad=.24+.055*u;float k=fb(vec2(6.*a,r*13.-u)+2.4*fb(7.*p+u*.17));float x=r-rad;vec3 col=stars(p)*.72+vec3(.08,.12,.16)*exp(-abs(p.y+.25)*5.);col+=A*(.09+2.2*k*k*k)*exp(-abs(x)*7.)+W*.013/(.002+abs(x));col*=.012+.988*S(-.002,.002,x);float sun=length(p-vec2(cos(u*1.3),sin(u*1.3))*rad);col+=W*.013/(.0007+sun);return col;}
+float water(vec2 p,float u){float sum=0.,a=.5;for(int i=0;i<7;i++){sum+=a*abs(sin(p.x+n(p*1.7)*2.+u)*cos(p.y-u*.77));p=rot(.82)*p*1.97;a*=.51;u*=1.34;}return sum;}
+vec3 sea(vec2 p,float u){float h=-.216-p.y;if(h<=0.)return eclipse(p,u);vec2 uv=vec2(p.x,1.)/(h+.02);uv.y-=u*1.7;float w=water(uv,u);vec2 off=vec2(w-.44,water(uv+.12,u)-.42);vec3 col=eclipse(vec2(p.x,h-.216)+off*sqrt(h)*1.7,u);return col*(.33+w*.43)+B*.2*pow(w,3.)+A*.09*exp(-h*22.);}
+vec3 hole(vec2 p,float u){p=rot(.31-.19*u)*p;float r=length(p),a=atan(p.y,p.x);vec3 col=stars(p*(1.-.074/(r*r+.001))+u*.03);float b=.226;col*=S(b,b+.05,r);float ring=abs(r-b);col+=W*.005/(.001+ring)+A*.45*exp(-ring*24.);for(int i=0;i<3;i++){float z=float(i);vec2 q=p;q.y+=z==0.?0.:(z==1.?-.265:.246)*exp(-sq(p.x*3.7));q.y*=6.+z*2.;float l=length(q);float f=fb(vec2(l*12.-u*2.,atan(q.y,q.x)*1.7+u*3.+12.*l));float d=exp(-abs(q.y)*2.)*(1.-S(.35,1.23,l));col+=mix(A,W,f*f)*d*(.4+7.*pow(f,3.))*(.6+.68*S(-.3,.3,p.x));}return col;}
+vec3 tunnel(vec2 p,float u){float r=length(p)+.0001,a=atan(p.y,p.x);vec3 col=vec3(.002);for(int i=0;i<5;i++){float j=float(i);vec2 uv=vec2(a*(84.+j*38.)+j*41.,2./(r+.08)+u*(14.+j*5.));float h=hash(floor(uv));vec2 w=abs(fract(uv)-.5);col+=mix(B,W,h)*step(.8,h)*exp(-w.x*23.-w.y*3.)*r*3.;}return col+W*.016/r+B*.22*exp(-abs(r-.205)*31.);}
+void main(){vec2 p=(gl_FragCoord.xy-vec2(1280,720))/1440.;vec3 col;float time=t;if(time>=13.6&&time<15.2){float j=floor((time-13.6)*5.);time=vec2(2.8,6.1)[int(mod(j,2.))]+.17*j;if(j==3.||j==6.)time=10.+.16*j;}
+if(time<1.6)col=eye(p*(1.81-1.67*pow(time/1.6,3.)),time);else if(time<2.4)col=tunnel(p,time);else if(time<5.6)col=metropolis(p,time-2.4);else if(time<8.8)col=temple(p,time-5.6);else if(time<11.2)col=sea(p*(1.22-.16*(time-8.8)),time-8.8);else if(time<13.6)col=hole(p*(1.8-.65*(time-11.2)),time-11.2);else{float u=S(15.2,16.85,t);vec2 q=p*(.17+2.52*u);col=mix(hole(q,t-15.2),eye(q,1.-u),S(.15,.4,length(q))+.0);col*=1.-.95*S(16.8,17.65,t);col+=stars(p+t*.006)*.38*S(17.,18.,t);}
+float flash=0.;for(int i=0;i<7;i++){float a=float[7](1.6,2.4,5.6,8.8,11.2,15.2,17.6)[i];flash+=exp(-abs(t-a)*21.);}col+=W*flash*.55;col*=1.32-.78*dot(p,p);col=pow(1.-exp(-max(col,0.)*1.22),vec3(.73));col+=.033*(hash(gl_FragCoord.xy+floor(t*30.))-.5);frag=vec4(col*(1.-S(19.65,20.,t)),1.);}`);
+gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);const tm=gl.getUniformLocation(pr,'t'),c=document.querySelector('#type').getContext('2d');
+Shot.define({duration:20,fps:30,cuts:[1.6,2.4,5.6,8.8,11.2,13.6,15.2,17.6],post:{motionBlur:1,grain:0},render(t){gl.uniform1f(tm,t);gl.drawArrays(gl.TRIANGLES,0,3);c.clearRect(0,0,2560,1440);c.textAlign='center';c.fillStyle='#fff2da';const f=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));function label(s,y,size,sp){c.font=`500 ${size}px Arial, Microsoft YaHei`;c.letterSpacing=sp+'px';c.fillText(s,1280+sp/2,y)}if(t<1.36){c.globalAlpha=1-f(.86,1.35);label('GPT 6.3',732,42,12)}else if(t>17.35){c.globalAlpha=f(17.35,17.75)*(1-f(19.65,20));label('GPT 6.3',545,46,19);label('ASTRA',820,260,36+18*f(17.4,20));c.globalAlpha*=f(17.8,18.28);label('一瞬，万象。',960,48,12)}c.globalAlpha=1}});</script></html>
